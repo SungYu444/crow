@@ -261,7 +261,8 @@ package.
   > server, which Crow does not include. Install the skills with
   > `npx skills install sysdig/skills <skill-name>` and register the Sysdig MCP
   > server (your region URL plus `/mcp/secure`, OAuth) before using either
-  > skill. See each skill's Prerequisites section.
+  > skill. See each skill's Prerequisites section and the
+  > [step-by-step remediation guide](.apm/skills/crow-app-remediate/README.md).
 - [**crow-sonar-scan**](.apm/skills/crow-sonar-scan/README.md) — Sonar scan
   execution through the Sonar MCP server.
 - [**crow-simplification-review**](.apm/skills/crow-simplification-review/SKILL.md) —

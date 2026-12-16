@@ -9,6 +9,8 @@ Guides an application owner from "what is vulnerable in my running app" to one
 reviewed fix PR. It orchestrates the Sysdig `sysdig-investigate`,
 `sysdig-remediate` and `sysdig-sysql` skills; it does not replace or edit them.
 Rolling the merged fix out is [`crow-app-rollout`](../crow-app-rollout/SKILL.md).
+The step-by-step user guide for the whole workflow, with copyable prompts, is
+[`README.md`](README.md).
 
 ## Prerequisites (install before first use)
 

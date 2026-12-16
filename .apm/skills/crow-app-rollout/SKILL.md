@@ -7,7 +7,9 @@ description: Roll a merged vulnerability fix through an application's OpenShift 
 
 Rolls a merged fix through the application's environments, one at a time, and
 proves the result in Sysdig. Finding and fixing is
-[`crow-app-remediate`](../crow-app-remediate/SKILL.md).
+[`crow-app-remediate`](../crow-app-remediate/SKILL.md). The step-by-step user
+guide for the whole workflow is
+[`crow-app-remediate/README.md`](../crow-app-remediate/README.md).
 
 ## Prerequisites (install before first use)
 
@@ -56,7 +58,7 @@ the namespaces the user names; refuse any other.
 
 ## Rules
 
-- Read with the OpenShift MCP when available; use `oc` for changes. Each change needs approval.
+- Read with the Raven OpenShift MCP when available. Make changes with its write tools when installed and enabled, otherwise with `oc`. Each change needs approval.
 - Never touch a namespace, cluster or registry the user did not name.
 - Healthy checks do not prove the CVE is fixed; only the Sysdig re-scan does.
 - Close the user's ticket only after the re-scan shows the CVEs gone.

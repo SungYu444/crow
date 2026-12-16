@@ -4,10 +4,12 @@
 
 | Task | Use |
 |---|---|
-| List or inspect pods, deployments, image streams, events, logs; find pods by image | OpenShift MCP (read-only), else `oc get` / `oc logs` |
-| Change images, tags, triggers, rollouts, rollback | `oc` only, each with user approval |
+| List or inspect pods, deployments, image streams, events, logs; find pods by image | Raven OpenShift MCP read tools, else `oc get` / `oc logs` |
+| Change images, tags, triggers, rollouts, rollback | Raven OpenShift MCP write tools when installed and enabled (dry run first, then the confirmed call), else `oc`; each change needs user approval |
 
-If the OpenShift MCP is absent, use `oc` for everything and say so.
+If the OpenShift MCP is absent, use `oc` for everything and say so. The `oc`
+commands below show the intended change; the MCP write tools perform the same
+operations.
 
 ## Record and roll back
 
