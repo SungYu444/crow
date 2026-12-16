@@ -6,8 +6,8 @@ out safely, and prove in Sysdig that the CVEs are gone.
 
 Two Crow skills do the work:
 
-- [`crow-app-remediate`](SKILL.md): find what to fix and open one scoped fix PR.
-- [`crow-app-rollout`](../crow-app-rollout/SKILL.md): roll the merged fix
+- [`crow-image-remediate`](SKILL.md): find what to fix and open one scoped fix PR.
+- [`crow-image-rollout`](../crow-image-rollout/SKILL.md): roll the merged fix
   through each environment, then confirm in Sysdig.
 
 You approve every change. The agent never merges, never approves production,
@@ -24,7 +24,7 @@ first; both Crow skills stop and name anything that is missing.
 | Sysdig MCP server | Register an HTTP MCP server at your Sysdig region URL plus `/mcp/secure`, then sign in once with OAuth (see `references/mcp-setup.md` in any Sysdig skill) | The agent reports "Sysdig MCP: connected" |
 | OpenShift access | The Raven OpenShift MCP (set up with `crow-raven-setup`) or `oc login` | `oc whoami --show-server` shows the intended cluster |
 | GitHub access with write on the app repository | `gh auth login` | `gh auth status` |
-| Crow | Install the Crow package (see the root README) | `/crow-app-remediate` is available |
+| Crow | Install the Crow package (see the root README) | `/crow-image-remediate` is available |
 
 Your application repository needs no extra files.
 
@@ -32,15 +32,15 @@ Your application repository needs no extra files.
 
 ```mermaid
 flowchart TD
-    A["1. Find<br/>/crow-app-remediate<br/>(uses /sysdig-investigate)"] --> B["You pick one image and package"]
-    B --> C["2. Fix<br/>/crow-app-remediate<br/>(uses /sysdig-remediate)<br/>safe version, diff, PR"]
+    A["1. Find<br/>/crow-image-remediate<br/>(uses /sysdig-investigate)"] --> B["You pick one image and package"]
+    B --> C["2. Fix<br/>/crow-image-remediate<br/>(uses /sysdig-remediate)<br/>safe version, diff, PR"]
     C --> D{"You review<br/>and merge?"}
     D -- no --> S["Stop; nothing deployed"]
-    D -- yes --> E["3. Roll out<br/>/crow-app-rollout<br/>record digest, deploy same digest, checks"]
+    D -- yes --> E["3. Roll out<br/>/crow-image-rollout<br/>record digest, deploy same digest, checks"]
     E -- "check fails" --> R["Roll back to recorded digest<br/>and report why"]
     E -- "passes" --> F{"You approve<br/>next environment?"}
     F -- yes --> E
-    F -- "all done" --> G["4. Confirm<br/>/crow-app-rollout<br/>(uses /sysdig-sysql)"]
+    F -- "all done" --> G["4. Confirm<br/>/crow-image-rollout<br/>(uses /sysdig-sysql)"]
     G -- "not yet scanned" --> W["Not yet assessed;<br/>re-check later"]
     G -- "CVEs gone" --> H["Close your ticket"]
 ```
@@ -60,7 +60,7 @@ order. Replace the `<...>` placeholders; the agent discovers the rest.
 ### Prompt 1: find what to fix
 
 ```text
-/crow-app-remediate My app runs in OpenShift namespace(s) <myapp-dev, myapp-test, myapp-prod>
+/crow-image-remediate My app runs in OpenShift namespace(s) <myapp-dev, myapp-test, myapp-prod>
 and the source repo is <owner/repo> (this folder). Find what to fix first. Do not create anything yet.
 ```
 
@@ -75,7 +75,7 @@ Review the diff and the PR checks, then **merge it yourself**.
 ### Prompt 3: roll it out
 
 ```text
-/crow-app-rollout PR <number> is merged. Environments in order: <myapp-dev>, <myapp-test>, <myapp-prod>.
+/crow-image-rollout PR <number> is merged. Environments in order: <myapp-dev>, <myapp-test>, <myapp-prod>.
 Deployment: <name>. Package <package> should now be <version>; CVEs <CVE ids>.
 ```
 
@@ -119,7 +119,7 @@ prompts. Tell the agent, in order:
 ## Deploying: pipeline or by hand
 
 If your team already deploys on merge (GitHub Actions, Jenkins, Tekton, an
-OpenShift BuildConfig, or GitOps such as Argo CD), `crow-app-rollout` watches
+OpenShift BuildConfig, or GitOps such as Argo CD), `crow-image-rollout` watches
 that pipeline and reports the digest instead of deploying by hand.
 
 Otherwise it deploys the same image digest to each environment in turn:
@@ -155,7 +155,7 @@ Otherwise it deploys the same image digest to each environment in turn:
 | A check fails right after deploying | The app is still starting (migrations, warm-up) | Wait for readiness and re-check before deciding to roll back |
 | Sysdig has no result for the new digest | Scan lag | Re-check later; do not report it as clean |
 | `explore_jobs`, `track_job` or `close_job` return 403 | Tenant permission for Sysdig job tracking | The agent continues without job tracking; the PR and ticket stand on their own |
-| `/sysdig-remediate` offers to fork | Its default flow | `crow-app-remediate` tells it to branch on your repository when you have write access |
+| `/sysdig-remediate` offers to fork | Its default flow | `crow-image-remediate` tells it to branch on your repository when you have write access |
 
 ## Planned additions
 

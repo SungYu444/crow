@@ -1,6 +1,6 @@
 ---
-name: crow-app-remediate
-description: Find the vulnerable images running in an application's OpenShift namespaces and open one scoped fix pull request for the application owner, using Sysdig MCP findings, read-only OpenShift evidence, and gh. Use when an app owner asks to find or fix vulnerabilities in their own running application; use crow-app-rollout after the PR is merged.
+name: crow-image-remediate
+description: Find the vulnerable images running in an application's OpenShift namespaces and open one scoped fix pull request for the application owner, using Sysdig MCP findings, read-only OpenShift evidence, and gh. Use when an app owner asks to find or fix vulnerabilities in their own running application; use crow-image-rollout after the PR is merged.
 ---
 
 # Application Vulnerability Remediation (find and fix)
@@ -8,7 +8,7 @@ description: Find the vulnerable images running in an application's OpenShift na
 Guides an application owner from "what is vulnerable in my running app" to one
 reviewed fix PR. It orchestrates the Sysdig `sysdig-investigate`,
 `sysdig-remediate` and `sysdig-sysql` skills; it does not replace or edit them.
-Rolling the merged fix out is [`crow-app-rollout`](../crow-app-rollout/SKILL.md).
+Rolling the merged fix out is [`crow-image-rollout`](../crow-image-rollout/SKILL.md).
 The step-by-step user guide for the whole workflow, with copyable prompts, is
 [`README.md`](README.md).
 
@@ -75,7 +75,7 @@ Work only in those namespaces and that repository. Refuse anything else.
    - If job tracking calls (`explore_jobs`, `track_job`, `close_job`) return
      403, continue without them and report it.
 4. **Hand off.** After the PR opens, print the rollback commands and stop. Never
-   merge. Give the user what `crow-app-rollout` needs: image reference and
+   merge. Give the user what `crow-image-rollout` needs: image reference and
    digest, package and target version, CVE ids, PR number, namespaces.
 
 ## Rules

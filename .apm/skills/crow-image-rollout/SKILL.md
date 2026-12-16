@@ -1,21 +1,21 @@
 ---
-name: crow-app-rollout
-description: Roll a merged vulnerability fix through an application's OpenShift environments (dev, test, prod) with the same image digest, recorded rollback, health checks and user approval at each step, then confirm the CVEs are gone in Sysdig. Use after a fix PR is merged, for example one opened by crow-app-remediate.
+name: crow-image-rollout
+description: Roll a merged vulnerability fix through an application's OpenShift environments (dev, test, prod) with the same image digest, recorded rollback, health checks and user approval at each step, then confirm the CVEs are gone in Sysdig. Use after a fix PR is merged, for example one opened by crow-image-remediate.
 ---
 
 # Application Fix Rollout and Confirmation
 
 Rolls a merged fix through the application's environments, one at a time, and
 proves the result in Sysdig. Finding and fixing is
-[`crow-app-remediate`](../crow-app-remediate/SKILL.md). The step-by-step user
+[`crow-image-remediate`](../crow-image-remediate/SKILL.md). The step-by-step user
 guide for the whole workflow is
-[`crow-app-remediate/README.md`](../crow-app-remediate/README.md).
+[`crow-image-remediate/README.md`](../crow-image-remediate/README.md).
 
 ## Prerequisites (install before first use)
 
 This skill depends on Sysdig's skills and MCP server, which Crow does not bundle.
 Install them as described in
-[`crow-app-remediate` Prerequisites](../crow-app-remediate/SKILL.md#prerequisites-install-before-first-use).
+[`crow-image-remediate` Prerequisites](../crow-image-remediate/SKILL.md#prerequisites-install-before-first-use).
 This skill needs at least the `sysdig-sysql` skill, the authenticated Sysdig MCP
 server, `gh`, and OpenShift access (the Raven OpenShift MCP or `oc`). If one is
 missing, stop and name it; never report a CVE as fixed without the Sysdig check.

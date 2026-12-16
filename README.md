@@ -251,21 +251,21 @@ package.
 - [**crow-dependency-updates**](.apm/skills/crow-dependency-updates/SKILL.md) —
   Evidence-backed routine updates for libraries, plugins, and development
   tools.
-- [**crow-app-remediate**](.apm/skills/crow-app-remediate/SKILL.md) — Find the
+- [**crow-image-remediate**](.apm/skills/crow-image-remediate/SKILL.md) — Find the
   vulnerable images in an application's OpenShift namespaces and open one scoped
   fix PR, using Sysdig MCP findings.
-- [**crow-app-rollout**](.apm/skills/crow-app-rollout/SKILL.md) — Roll a merged
+- [**crow-image-rollout**](.apm/skills/crow-image-rollout/SKILL.md) — Roll a merged
   fix through dev, test and prod with recorded rollback, health checks and
   approvals, then confirm the CVEs are gone in Sysdig.
 
-  > **Requires Sysdig's skills first.** `crow-app-remediate` and
-  > `crow-app-rollout` build on Sysdig's `sysdig-investigate`,
+  > **Requires Sysdig's skills first.** `crow-image-remediate` and
+  > `crow-image-rollout` build on Sysdig's `sysdig-investigate`,
   > `sysdig-remediate` and `sysdig-sysql` skills and the hosted Sysdig MCP
   > server, which Crow does not include. Install the skills with
   > `npx skills install sysdig/skills <skill-name>` and register the Sysdig MCP
   > server (your region URL plus `/mcp/secure`, OAuth) before using either
   > skill. See each skill's Prerequisites section and the
-  > [step-by-step remediation guide](.apm/skills/crow-app-remediate/README.md).
+  > [step-by-step remediation guide](.apm/skills/crow-image-remediate/README.md).
 - [**crow-sonar-scan**](.apm/skills/crow-sonar-scan/README.md) — Sonar scan
   execution through the Sonar MCP server.
 - [**crow-simplification-review**](.apm/skills/crow-simplification-review/SKILL.md) —

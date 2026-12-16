@@ -5,7 +5,7 @@ The Security Remediation collection covers two separate security workflows:
 | Workflow | Starts from | Fixes | Main tools |
 |---|---|---|---|
 | [Source-code security review and remediation](#source-code-security-review-and-remediation) | The application's source code | Code-level findings from a security review, Sonar or security tickets | Crow review and remediation agents, codebase-memory-mcp, Sonar MCP |
-| [Running-application vulnerability remediation](#running-application-vulnerability-remediation) | Images running in OpenShift | Critical/High CVEs that Sysdig reports in deployed images | `crow-app-remediate`, `crow-app-rollout`, Sysdig skills and MCP, Raven OpenShift MCP, `gh` |
+| [Running-application vulnerability remediation](#running-application-vulnerability-remediation) | Images running in OpenShift | Critical/High CVEs that Sysdig reports in deployed images | `crow-image-remediate`, `crow-image-rollout`, Sysdig skills and MCP, Raven OpenShift MCP, `gh` |
 
 The workflows are independent: use either one without the other.
 
@@ -92,13 +92,13 @@ Find the Critical/High CVEs in images running in an application's OpenShift
 namespaces, open one scoped fix PR, roll the merged fix through each
 environment with recorded rollback and approvals, and prove in Sysdig that the
 CVEs are gone. Start with the
-[step-by-step guide](../../.apm/skills/crow-app-remediate/README.md).
+[step-by-step guide](../../.apm/skills/crow-image-remediate/README.md).
 
 ### Skills
 
-- [crow-app-remediate](../../.apm/skills/crow-app-remediate/SKILL.md) — find
+- [crow-image-remediate](../../.apm/skills/crow-image-remediate/SKILL.md) — find
   and fix: one image, one package, one PR.
-- [crow-app-rollout](../../.apm/skills/crow-app-rollout/SKILL.md) — roll out
+- [crow-image-rollout](../../.apm/skills/crow-image-rollout/SKILL.md) — roll out
   the same digest per environment, then confirm in Sysdig.
 
 ### Prerequisites

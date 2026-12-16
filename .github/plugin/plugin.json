@@ -34,8 +34,8 @@
     "crow-testing",
     "crow-project-context",
     "crow-raven-setup",
-    "crow-app-remediate",
-    "crow-app-rollout"
+    "crow-image-remediate",
+    "crow-image-rollout"
   ],
   "agents": [
     ".apm/agents"
@@ -55,8 +55,8 @@
     ".apm/skills/crow-executive-report",
     ".apm/skills/crow-framework-updates",
     ".apm/skills/crow-dependency-updates",
-    ".apm/skills/crow-app-remediate",
-    ".apm/skills/crow-app-rollout",
+    ".apm/skills/crow-image-remediate",
+    ".apm/skills/crow-image-rollout",
     ".apm/skills/crow-security-review",
     ".apm/skills/crow-sonar-scan",
     ".apm/skills/crow-agent-skill-authoring",

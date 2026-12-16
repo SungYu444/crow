@@ -18,8 +18,8 @@ keywords:
   - crow-testing
   - crow-framework-updates
   - crow-dependency-updates
-  - crow-app-remediate
-  - crow-app-rollout
+  - crow-image-remediate
+  - crow-image-rollout
 dependencies:
   apm:
     - git: https://github.com/bcgov/crow.git
@@ -86,8 +86,8 @@ dependencies:
       path: .apm/skills/crow-bcgov-ux/modules/review-remediation.md
       ref: v0.19.0
     - git: https://github.com/bcgov/crow.git
-      path: .apm/skills/crow-app-remediate
+      path: .apm/skills/crow-image-remediate
       ref: v0.19.0
     - git: https://github.com/bcgov/crow.git
-      path: .apm/skills/crow-app-rollout
+      path: .apm/skills/crow-image-rollout
       ref: v0.19.0

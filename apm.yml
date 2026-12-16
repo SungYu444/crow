@@ -33,8 +33,8 @@ keywords:
   - crow-simplification-review
   - crow-release
   - crow-raven-setup
-  - crow-app-remediate
-  - crow-app-rollout
+  - crow-image-remediate
+  - crow-image-rollout
 targets:
   - claude
   - codex
@@ -59,8 +59,8 @@ includes:
   - .apm/skills/crow-security-review
   - .apm/skills/crow-framework-updates
   - .apm/skills/crow-dependency-updates
-  - .apm/skills/crow-app-remediate
-  - .apm/skills/crow-app-rollout
+  - .apm/skills/crow-image-remediate
+  - .apm/skills/crow-image-rollout
   - .apm/skills/crow-sonar-scan
   - .apm/skills/crow-agent-skill-authoring
   - .apm/skills/crow-agent-skill-review
