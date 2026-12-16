@@ -5,11 +5,48 @@
 | Task | Use |
 |---|---|
 | List or inspect pods, deployments, image streams, events, logs; find pods by image | Raven OpenShift MCP read tools, else `oc get` / `oc logs` |
-| Change images, tags, triggers, rollouts, rollback | Raven OpenShift MCP write tools when installed and enabled (dry run first, then the confirmed call), else `oc`; each change needs user approval |
+| Change images, tags, triggers, rollouts, rollback | Raven OpenShift MCP write tools when installed and enabled, else `oc`; each change needs user approval |
 
 If the OpenShift MCP is absent, use `oc` for everything and say so. The `oc`
-commands below show the intended change; the MCP write tools perform the same
-operations.
+commands below show the intended change; the matching MCP tools are:
+
+| Step | Raven OpenShift MCP tool (0.3.1 or later) | `oc` fallback |
+|---|---|---|
+| Promote a digest to an environment's tag | `openshift_tag_image` (`sourceNamespace`, `sourceImageStream`, `sourceDigest`, `targetNamespace`, `targetImageStream`, `targetTag`) | `oc tag` |
+| Set a container image by digest | `openshift_set_image` (`kind`, `name`, `container`, `image`) | `oc set image` |
+| Make triggers manual or automatic | `openshift_set_triggers` (`mode`, `resumeIfPaused`, default `true`) | `oc set triggers`, then `oc rollout resume` |
+| Pause, resume, restart | `openshift_rollout_pause`, `openshift_rollout_resume`, `openshift_rollout_restart` | `oc rollout pause/resume/restart` |
+| Wait and check | `openshift_rollout_status` (read-only, `timeoutSeconds`) | `oc rollout status` |
+| Roll back | `openshift_rollout_undo` with an explicit `revision` or `digest` | `oc set image` to the recorded digest |
+
+**Write-tool flow.** Every write tool defaults to `dryRun: true` and returns
+`before`, the predicted `after`, a `diff`, `rollbackArgs` and a single-use
+`confirmation` token valid for at most five minutes. Show the diff, get the
+user's yes, then repeat the same call with `dryRun: false` and `confirm`
+set to that token. A stale or expired token means run a new dry run. A `noOp`
+result means nothing needed changing. Keep each call's `rollbackArgs` with the
+environment record.
+
+**Write-tool results to act on.**
+- `openshift_rollout_status` returns `complete: false` with a `reason`
+  (timeout or `ProgressDeadlineExceeded`), counts and recent events instead of
+  failing; treat it as a failed health check. Its `revision` and per-container
+  digests are the record to pass to `openshift_rollout_undo`.
+- `openshift_tag_image` refuses to roll out through an automatic image trigger
+  unless `allowTriggeredRollout` is set; set the triggers to manual first
+  instead. It refuses a target tag that does not exist yet; create the first
+  one with `oc tag` after approval.
+- `auditIncomplete` or `readbackIncomplete` means the change was applied but
+  not fully recorded or re-read; inspect the resource before continuing.
+- A write refused for configuration (writes disabled, toolset not listed,
+  namespace or host not allowed, missing RBAC) is `blocked`. Report the message
+  and the setting it names; never work around it with `oc`.
+
+**Enabling writes** is the user's decision, made in the Raven server's
+environment: `OPENSHIFT_WRITE_ENABLED=true`, `OPENSHIFT_WRITE_TOOLSETS=rollout`
+(add `scale` only if needed), `OPENSHIFT_ALLOWED_NAMESPACES` set to the
+application's namespaces, and optionally `OPENSHIFT_ALLOWED_CLUSTER_HOSTS`.
+Never change these yourself.
 
 ## Record and roll back
 
