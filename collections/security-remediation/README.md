@@ -112,6 +112,8 @@ Crow does not bundle these; install them before first use:
 - OpenShift access through the Raven OpenShift MCP (set up with the
   [Crow Raven Setup Agent](../../.apm/agents/crow-raven-setup.agent.md)) or `oc`.
 - `gh` signed in with write access to the application repository.
+- Optional: `sysdig-runtime-investigate` and `sysdig-runtime-remediate`, to
+  start from a runtime threat that Sysdig links to a fixable CVE.
 
 Every write (branch, PR, ticket, deployment) needs explicit user approval; the
 agent never merges or approves production.

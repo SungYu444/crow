@@ -25,6 +25,7 @@ first; both Crow skills stop and name anything that is missing.
 | OpenShift access | The Raven OpenShift MCP (set up with `crow-raven-setup`) or `oc login` | `oc whoami --show-server` shows the intended cluster |
 | GitHub access with write on the app repository | `gh auth login` | `gh auth status` |
 | Crow | Install the Crow package (see the root README) | `/crow-image-remediate` is available |
+| Optional: `sysdig-runtime-investigate`, `sysdig-runtime-remediate` | `npx skills install sysdig/skills <skill-name>` | Needed only to start from a runtime threat |
 
 Your application repository needs no extra files.
 
@@ -63,6 +64,20 @@ order. Replace the `<...>` placeholders; the agent discovers the rest.
 /crow-image-remediate My app runs in OpenShift namespace(s) <myapp-dev, myapp-test, myapp-prod>
 and the source repo is <owner/repo> (this folder). Find what to fix first. Do not create anything yet.
 ```
+
+**Starting from a runtime threat instead.** If `/sysdig-runtime-investigate`
+linked a threat to a vulnerability in your image, contain it first with
+`/sysdig-runtime-remediate` when it may still be active, then use this in place
+of Prompt 1:
+
+```text
+/crow-image-remediate Runtime handoff: threat <id> on workload <name> in <myapp-prod>,
+image <image>, correlated CVEs <CVE id (score)>. Namespaces <myapp-dev, myapp-test, myapp-prod>,
+repo <owner/repo>. Recommend the fix. Do not create anything yet.
+```
+
+A fix PR closes the vulnerability; it does not stop an attack in progress. PRs
+cite only the threat id, never incident details.
 
 ### Prompt 2: fix it
 
