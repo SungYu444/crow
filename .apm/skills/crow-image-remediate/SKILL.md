@@ -62,6 +62,9 @@ Work only in those namespaces and that repository. Refuse anything else.
    MCP). Stop as `blocked` with the install step from Prerequisites if the
    Sysdig skills, the Sysdig MCP or `gh` is unavailable.
    A 403 or Unauthorized response means stop and ask; the user may need the VPN.
+   The exception is the optional Sysdig state and job-tracking calls
+   (`get_skill_state`, `save_skill_state`, `list_artifacts`, `explore_jobs`,
+   `track_job`, `close_job`): on 403, report it and continue without them.
 2. **Find.** Run `/sysdig-investigate` scoped to the images running in the named
    namespaces. Present Critical/High findings with application packages before
    OS packages: package, CVE count, fixed version. Recommend one image and one
@@ -85,8 +88,8 @@ Work only in those namespaces and that repository. Refuse anything else.
    - Pass on the skill's own gates: the fix-chain analysis, the full diff and PR
      body shown before any write, and an explicit user yes. Report a target
      version Sysdig has not observed as `unassessed`, never as clean.
-   - If job tracking calls (`explore_jobs`, `track_job`, `close_job`) return
-     403, continue without them and report it.
+   - Never suggest the PR author as a reviewer. When no other file author
+     qualifies, leave reviewers empty.
 4. **Hand off.** After the PR opens, print the rollback commands and stop. Never
    merge. Give the user what `crow-image-rollout` needs: image reference and
    digest, package and target version, CVE ids, PR number, namespaces.

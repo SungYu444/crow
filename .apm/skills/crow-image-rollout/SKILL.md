@@ -40,8 +40,10 @@ the namespaces the user names; refuse any other.
    Stop on 403 or Unauthorized; the user may need the VPN.
 2. **Detect delivery.** Check whether a pipeline already builds and deploys on
    merge (CI workflow, BuildConfig, GitOps). When one does, watch it and report
-   its digest; do not deploy by hand. Otherwise build or locate the image and
-   continue.
+   its digest; do not deploy by hand. When the repository documents its own
+   build, promotion or regression-gate scripts, follow them instead of the
+   module's generic steps, keeping every approval gate. Otherwise build or
+   locate the image and continue.
 3. **Per environment, in order, and only after the previous one passed:**
    1. Record the current image digest and print the one-line rollback.
    2. Get approval for the change. Prod needs the approver's name; promote only

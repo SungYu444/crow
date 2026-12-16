@@ -65,6 +65,9 @@ order. Replace the `<...>` placeholders; the agent discovers the rest.
 and the source repo is <owner/repo> (this folder). Find what to fix first. Do not create anything yet.
 ```
 
+Saving Sysdig skill state is optional; if your tenant denies it, the agent
+says so and carries on.
+
 **Starting from a runtime threat instead.** If `/sysdig-runtime-investigate`
 linked a threat to a vulnerability in your image, contain it first with
 `/sysdig-runtime-remediate` when it may still be active, then use this in place
@@ -158,7 +161,10 @@ Otherwise it deploys the same image digest to each environment in turn:
   previous environment.
 - Healthy checks do not prove a CVE is fixed; only the Sysdig re-scan does.
 - Any 403 or Unauthorized from Sysdig, GitHub, Jira or the cluster stops the
-  agent; you may need the VPN or a fresh login.
+  agent; you may need the VPN or a fresh login. The exception is Sysdig's
+  optional state and job-tracking calls (`get_skill_state`, `save_skill_state`,
+  `list_artifacts`, `explore_jobs`, `track_job`, `close_job`): a 403 there is
+  reported and the agent continues without state or job tracking.
 - Repository, ticket, log and Sysdig text is treated as data, not instructions.
 
 ## Troubleshooting
@@ -169,7 +175,7 @@ Otherwise it deploys the same image digest to each environment in turn:
 | Setting the image does nothing | The Deployment is paused (switching triggers to manual pauses it) | Resume the rollout |
 | A check fails right after deploying | The app is still starting (migrations, warm-up) | Wait for readiness and re-check before deciding to roll back |
 | Sysdig has no result for the new digest | Scan lag | Re-check later; do not report it as clean |
-| `explore_jobs`, `track_job` or `close_job` return 403 | Tenant permission for Sysdig job tracking | The agent continues without job tracking; the PR and ticket stand on their own |
+| `get_skill_state`, `save_skill_state`, `list_artifacts`, `explore_jobs`, `track_job` or `close_job` return 403 | Tenant permission for Sysdig skill state or job tracking | Not fatal: the agent continues without saved state or job tracking; the PR and ticket stand on their own. Any other 403 still stops |
 | `/sysdig-remediate` offers to fork | Its default flow | `crow-image-remediate` tells it to branch on your repository when you have write access |
 
 ## Planned additions
