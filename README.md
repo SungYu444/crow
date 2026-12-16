@@ -44,7 +44,8 @@ apm install bcgov/crow/collections/starter-package#stable --global --target copi
 ```
 
 Install the [Security Remediation collection](collections/security-remediation/README.md)
-for application security scanning and remediation:
+for application security scanning and remediation, and for remediating
+vulnerable running images with Sysdig and OpenShift:
 
 ```powershell
 apm install bcgov/crow/collections/security-remediation#stable --global --target copilot
@@ -149,9 +150,11 @@ Use the selected client's normal discovery commands:
   B.C. UX, application CI, project context, testing, framework/dependency maintenance,
   and security review, remediation, and executive reporting for daily brownfield work.
 - [Security Remediation](collections/security-remediation/README.md) —
-  Raven setup, architecture review and handoff, project context, security
-  review, Sonar scanning, secure architecture, application development,
-  testing, remediation, and executive reporting.
+  two workflows: source-code security review and remediation (Raven setup,
+  architecture review and handoff, project context, security review, Sonar
+  scanning, secure architecture, application development, testing,
+  remediation, and executive reporting), and running-application
+  vulnerability remediation with Sysdig and OpenShift.
 
 APM selectors control update behavior: `#stable` follows published releases,
 while an exact version tag such as `#v0.19.0` remains fixed. Installing
