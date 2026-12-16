@@ -1,6 +1,6 @@
 {
   "name": "bcgov-crow",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "description": "CROW agents and skills for application CI, legacy modernization, Raven setup, accessible B.C. government UX, architecture, analytics design, data architecture, REST/SOAP API modernization, framework and dependency updates, code and security review, remediation, documentation, reporting, Crow authoring, and releases.",
   "author": {
     "name": "bcgov"
@@ -33,7 +33,9 @@
     "crow-release",
     "crow-testing",
     "crow-project-context",
-    "crow-raven-setup"
+    "crow-raven-setup",
+    "crow-app-remediate",
+    "crow-app-rollout"
   ],
   "agents": [
     ".apm/agents"
@@ -53,6 +55,8 @@
     ".apm/skills/crow-executive-report",
     ".apm/skills/crow-framework-updates",
     ".apm/skills/crow-dependency-updates",
+    ".apm/skills/crow-app-remediate",
+    ".apm/skills/crow-app-rollout",
     ".apm/skills/crow-security-review",
     ".apm/skills/crow-sonar-scan",
     ".apm/skills/crow-agent-skill-authoring",
