@@ -9,6 +9,15 @@ Rolls a merged fix through the application's environments, one at a time, and
 proves the result in Sysdig. Finding and fixing is
 [`crow-app-remediate`](../crow-app-remediate/SKILL.md).
 
+## Prerequisites (install before first use)
+
+This skill depends on Sysdig's skills and MCP server, which Crow does not bundle.
+Install them as described in
+[`crow-app-remediate` Prerequisites](../crow-app-remediate/SKILL.md#prerequisites-install-before-first-use).
+This skill needs at least the `sysdig-sysql` skill, the authenticated Sysdig MCP
+server, `gh`, and OpenShift access (the Raven OpenShift MCP or `oc`). If one is
+missing, stop and name it; never report a CVE as fixed without the Sysdig check.
+
 ## Context-efficient loading
 
 1. Load [`modules/openshift-rollout.md`](modules/openshift-rollout.md) for every use.
@@ -24,7 +33,8 @@ the namespaces the user names; refuse any other.
 ## Workflow
 
 1. **Preflight.** Confirm the PR is merged (`gh pr view`), the cluster identity
-   shown to the user is the intended one, and each named namespace exists.
+   shown to the user is the intended one, each named namespace exists, and the
+   `sysdig-sysql` skill and Sysdig MCP are available.
    Stop on 403 or Unauthorized; the user may need the VPN.
 2. **Detect delivery.** Check whether a pipeline already builds and deploys on
    merge (CI workflow, BuildConfig, GitOps). When one does, watch it and report

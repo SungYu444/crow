@@ -254,6 +254,14 @@ package.
 - [**crow-app-rollout**](.apm/skills/crow-app-rollout/SKILL.md) — Roll a merged
   fix through dev, test and prod with recorded rollback, health checks and
   approvals, then confirm the CVEs are gone in Sysdig.
+
+  > **Requires Sysdig's skills first.** `crow-app-remediate` and
+  > `crow-app-rollout` build on Sysdig's `sysdig-investigate`,
+  > `sysdig-remediate` and `sysdig-sysql` skills and the hosted Sysdig MCP
+  > server, which Crow does not include. Install the skills with
+  > `npx skills install sysdig/skills <skill-name>` and register the Sysdig MCP
+  > server (your region URL plus `/mcp/secure`, OAuth) before using either
+  > skill. See each skill's Prerequisites section.
 - [**crow-sonar-scan**](.apm/skills/crow-sonar-scan/README.md) — Sonar scan
   execution through the Sonar MCP server.
 - [**crow-simplification-review**](.apm/skills/crow-simplification-review/SKILL.md) —

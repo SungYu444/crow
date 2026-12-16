@@ -10,9 +10,33 @@ reviewed fix PR. It orchestrates the Sysdig `sysdig-investigate`,
 `sysdig-remediate` and `sysdig-sysql` skills; it does not replace or edit them.
 Rolling the merged fix out is [`crow-app-rollout`](../crow-app-rollout/SKILL.md).
 
+## Prerequisites (install before first use)
+
+This skill does not work on its own. It depends on Sysdig's skills and MCP
+server, which Crow does not bundle:
+
+1. **Sysdig skills** `sysdig-investigate`, `sysdig-remediate` and `sysdig-sysql`
+   from the `sysdig/skills` GitHub repository:
+
+   ```shell
+   npx skills install sysdig/skills sysdig-investigate
+   npx skills install sysdig/skills sysdig-remediate
+   npx skills install sysdig/skills sysdig-sysql
+   ```
+
+2. **Sysdig MCP server**, registered in your agent as an HTTP MCP server at your
+   Sysdig region URL plus `/mcp/secure`, then authenticated once with OAuth.
+   See the `references/mcp-setup.md` file shipped with any Sysdig skill.
+3. **GitHub CLI** signed in (`gh auth status`) with access to the application repository.
+4. **OpenShift access** to the application's namespaces: the Raven OpenShift MCP
+   (set up with `crow-raven-setup`) or a logged-in `oc`.
+
+If any of these is missing, stop and tell the user exactly which one and how to
+install it. Do not try to imitate the Sysdig skills.
+
 ## Context-efficient loading
 
-Read only this file. Load nothing else unless the Sysdig skills are missing.
+Read only this file.
 
 ## Inputs
 
@@ -28,7 +52,8 @@ Work only in those namespaces and that repository. Refuse anything else.
 1. **Preflight.** Check, and report in one line each: Sysdig MCP reachable,
    the `sysdig-investigate` and `sysdig-remediate` skills available, `gh auth
    status`, and cluster identity (`oc whoami --show-server` or the OpenShift
-   MCP). Stop with the specific fix if the Sysdig MCP or `gh` is unavailable.
+   MCP). Stop as `blocked` with the install step from Prerequisites if the
+   Sysdig skills, the Sysdig MCP or `gh` is unavailable.
    A 403 or Unauthorized response means stop and ask; the user may need the VPN.
 2. **Find.** Run `/sysdig-investigate` scoped to the images running in the named
    namespaces. Present Critical/High findings with application packages before
