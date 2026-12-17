@@ -156,6 +156,8 @@ Otherwise it deploys the same image digest to each environment in turn:
 - The fix version is checked for its own Critical/High CVEs first. A version
   Sysdig has not observed is reported as `unassessed`, not clean.
 - The current digest is recorded, with a one-line rollback, before any change.
+- The deployed digest is traced to the PR's merge commit; a build from another
+  commit or an unclean checkout is not deployed.
 - The same digest moves between environments; nothing is rebuilt per environment.
 - Production needs your explicit approval, and only a digest that passed the
   previous environment.

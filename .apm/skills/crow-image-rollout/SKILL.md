@@ -44,6 +44,9 @@ the namespaces the user names; refuse any other.
    build, promotion or regression-gate scripts, follow them instead of the
    module's generic steps, keeping every approval gate. Otherwise build or
    locate the image and continue.
+   **Trace the image to the merged commit** before the first deploy, using
+   [Trace the build to the commit](modules/openshift-rollout.md#trace-the-build-to-the-commit).
+   If the digest cannot be tied to the merge commit, stop and report it.
 3. **Per environment, in order, and only after the previous one passed:**
    1. Record the current image digest and print the one-line rollback.
    2. Get approval for the change. Prod needs the approver's name; promote only
@@ -56,7 +59,7 @@ the namespaces the user names; refuse any other.
    not scanned is `not yet assessed`, never clean; say when to re-check. Once
    present, list its remaining non-OS Critical/High findings and confirm the
    target CVEs are gone.
-5. **Summarize** for the user's ticket: PR link, digest, environments, checks, re-scan result.
+5. **Summarize** for the user's ticket: PR link, merge commit, build, digest, environments, checks, re-scan result.
 
 ## Rules
 
@@ -70,6 +73,6 @@ the namespaces the user names; refuse any other.
 
 End with the report in the Crow
 [interaction contracts](../crow-agent-skill-authoring/modules/interaction-contracts.md).
-`complete` requires every named environment deployed with passing checks and a
-Sysdig result showing the CVEs gone. Digest not yet scanned is `partial` with the
+`complete` requires every named environment deployed with passing checks, the
+digest traced to the merge commit, and a Sysdig result showing the CVEs gone. Digest not yet scanned is `partial` with the
 re-check as an open item. A rollback is `failed` with the failing check verbatim.

@@ -58,6 +58,27 @@ oc set image deploy/<name> <container>=<previous-image@digest> -n <ns>   # rollb
 
 Prefer the running pods' digest as the record; the Deployment may hold a tag.
 
+## Trace the build to the commit
+
+The digest you deploy must come from the PR's merge commit
+(`gh pr view <n> --json mergeCommit`).
+
+- **Git-source build** (BuildConfig `source.type: Git`, or CI): confirm the
+  build's `spec.revision.git.commit` (or the CI run's head SHA) equals the
+  merge commit and its output digest equals the digest you deploy.
+- **Binary or local build** (`oc start-build --from-dir`, `--from-archive`,
+  a local `docker build`): OpenShift records no commit. Build only from a
+  checkout with no uncommitted or untracked changes whose `HEAD` is the merge
+  commit (or a later default-branch commit that contains it), then record the
+  built commit on the build:
+  `oc annotate build/<build> remediation.crow/source-commit=<sha> -n <ns>`.
+  Prefer the repository's own build script when it enforces this.
+- If the build is older than the merge, came from another commit, or the
+  checkout was not clean, do not deploy it; rebuild from the merge commit or
+  stop and report.
+
+Report the merge commit, build name and digest together.
+
 ## Deploy the same digest
 
 - Promote within a cluster by digest: `oc tag <src-ns>/<is>@sha256:<digest> <dst-ns>/<is>:<tag>`
