@@ -61,7 +61,9 @@ Prefer the running pods' digest as the record; the Deployment may hold a tag.
 ## Trace the build to the commit
 
 The digest you deploy must come from the PR's merge commit
-(`gh pr view <n> --json mergeCommit`).
+(`gh pr view <n> --json mergeCommit,headRefOid`), or from the PR's final head
+commit when the repository builds the PR before merge and
+`git diff --quiet <head> <merge>` shows the merge added nothing else.
 
 - **Git-source build** (BuildConfig `source.type: Git`, or CI): confirm the
   build's `spec.revision.git.commit` (or the CI run's head SHA) equals the
