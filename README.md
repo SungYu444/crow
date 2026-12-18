@@ -254,9 +254,10 @@ package.
 - [**crow-image-remediate**](.apm/skills/crow-image-remediate/SKILL.md) — Find the
   vulnerable images in an application's OpenShift namespaces and open one scoped
   fix PR, using Sysdig MCP findings.
-- [**crow-image-rollout**](.apm/skills/crow-image-rollout/SKILL.md) — Roll a merged
-  fix through dev, test and prod with recorded rollback, health checks and
-  approvals, then confirm the CVEs are gone in Sysdig.
+- [**crow-image-rollout**](.apm/skills/crow-image-rollout/SKILL.md) — Verify
+  the open fix PR in dev, then promote the merged fix to test and prod with
+  recorded rollback, health checks and approvals, and confirm the CVEs are gone
+  in Sysdig.
 
   > **Requires Sysdig's skills first.** `crow-image-remediate` and
   > `crow-image-rollout` build on Sysdig's `sysdig-investigate`,

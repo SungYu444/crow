@@ -89,8 +89,9 @@ stale or inferred facts.
 ## Running-application vulnerability remediation
 
 Find the Critical/High CVEs in images running in an application's OpenShift
-namespaces, open one scoped fix PR, roll the merged fix through each
-environment with recorded rollback and approvals, and prove in Sysdig that the
+namespaces, open one scoped fix PR, verify it in dev before merge, promote the
+merged fix through the remaining environments with recorded rollback and
+approvals, and prove in Sysdig that the
 CVEs are gone. Start with the
 [step-by-step guide](../../.apm/skills/crow-image-remediate/README.md).
 

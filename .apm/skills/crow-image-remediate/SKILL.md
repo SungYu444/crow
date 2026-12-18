@@ -1,6 +1,6 @@
 ---
 name: crow-image-remediate
-description: Find the vulnerable images running in an application's OpenShift namespaces and open one scoped fix pull request for the application owner, using Sysdig MCP findings, read-only OpenShift evidence, and gh. Use when an app owner asks to find or fix vulnerabilities in their own running application, or when sysdig-runtime-investigate hands off a runtime threat correlated with a fixable CVE; use crow-image-rollout after the PR is merged.
+description: Find the vulnerable images running in an application's OpenShift namespaces and open one scoped fix pull request for the application owner, using Sysdig MCP findings, read-only OpenShift evidence, and gh. Use when an app owner asks to find or fix vulnerabilities in their own running application, or when sysdig-runtime-investigate hands off a runtime threat correlated with a fixable CVE; use crow-image-rollout to verify the open PR in dev and to promote it after merge.
 ---
 
 # Application Vulnerability Remediation (find and fix)
@@ -8,7 +8,7 @@ description: Find the vulnerable images running in an application's OpenShift na
 Guides an application owner from "what is vulnerable in my running app" to one
 reviewed fix PR. It orchestrates the Sysdig `sysdig-investigate`,
 `sysdig-remediate` and `sysdig-sysql` skills; it does not replace or edit them.
-Rolling the merged fix out is [`crow-image-rollout`](../crow-image-rollout/SKILL.md).
+Rolling the fix out, including verifying the open PR in the first environment before merge, is [`crow-image-rollout`](../crow-image-rollout/SKILL.md).
 The step-by-step user guide for the whole workflow, with copyable prompts, is
 [`README.md`](README.md).
 
@@ -91,8 +91,10 @@ Work only in those namespaces and that repository. Refuse anything else.
    - Never suggest the PR author as a reviewer. When no other file author
      qualifies, leave reviewers empty.
 4. **Hand off.** After the PR opens, print the rollback commands and stop. Never
-   merge. Give the user what `crow-image-rollout` needs: image reference and
-   digest, package and target version, CVE ids, PR number, namespaces.
+   merge. Recommend verifying the open PR in the first environment with
+   `/crow-image-rollout` before review, and give it what it needs: image
+   reference and digest, package and target version, CVE ids, PR number,
+   namespaces in order.
 
 ## Rules
 

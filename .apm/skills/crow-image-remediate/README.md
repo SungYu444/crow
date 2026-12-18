@@ -7,8 +7,9 @@ out safely, and prove in Sysdig that the CVEs are gone.
 Two Crow skills do the work:
 
 - [`crow-image-remediate`](SKILL.md): find what to fix and open one scoped fix PR.
-- [`crow-image-rollout`](../crow-image-rollout/SKILL.md): roll the merged fix
-  through each environment, then confirm in Sysdig.
+- [`crow-image-rollout`](../crow-image-rollout/SKILL.md): verify the open PR in
+  dev before you merge, promote the merged fix to the remaining environments,
+  then confirm in Sysdig.
 
 You approve every change. The agent never merges, never approves production,
 and asks before every write.
@@ -35,13 +36,15 @@ Your application repository needs no extra files.
 flowchart TD
     A["1. Find<br/>/crow-image-remediate<br/>(uses /sysdig-investigate)"] --> B["You pick one image and package"]
     B --> C["2. Fix<br/>/crow-image-remediate<br/>(uses /sysdig-remediate)<br/>safe version, diff, PR"]
-    C --> D{"You review<br/>and merge?"}
-    D -- no --> S["Stop; nothing deployed"]
-    D -- yes --> E["3. Roll out<br/>/crow-image-rollout<br/>record digest, deploy same digest, checks"]
-    E -- "check fails" --> R["Roll back to recorded digest<br/>and report why"]
+    C --> V["3. Verify in dev<br/>/crow-image-rollout<br/>build PR head, deploy to dev, checks,<br/>results on the PR"]
+    V -- "check fails" --> R["Roll back to recorded digest<br/>and report why"]
+    V -- "passes" --> D{"You review<br/>and merge?"}
+    D -- no --> S["Stop; roll dev back"]
+    D -- yes --> E["4. Promote<br/>/crow-image-rollout<br/>same digest to test, then prod, checks"]
+    E -- "check fails" --> R
     E -- "passes" --> F{"You approve<br/>next environment?"}
     F -- yes --> E
-    F -- "all done" --> G["4. Confirm<br/>/crow-image-rollout<br/>(uses /sysdig-sysql)"]
+    F -- "all done" --> G["5. Confirm<br/>/crow-image-rollout<br/>(uses /sysdig-sysql)"]
     G -- "not yet scanned" --> W["Not yet assessed;<br/>re-check later"]
     G -- "CVEs gone" --> H["Close your ticket"]
 ```
@@ -49,9 +52,10 @@ flowchart TD
 | # | Stage | Agent does | You do |
 |---|-------|------------|--------|
 | 1 | Find | Lists running images with Critical/High findings, application packages first, and recommends one | Pick the image and package |
-| 2 | Fix | Checks the fix version is itself clean, shows the diff and PR body, opens the PR on your repository (no fork) | Approve the diff, review the PR checks, merge |
-| 3 | Roll out | Detects an existing pipeline; otherwise records the current digest, deploys the same digest and runs health checks in each environment | Approve each environment; name the production approver |
-| 4 | Confirm | Checks Sysdig for the new digest and the target CVEs | Close your ticket when the CVEs are gone |
+| 2 | Fix | Checks the fix version is itself clean, shows the diff and PR body, opens the PR on your repository (no fork) | Approve the diff |
+| 3 | Verify in dev | Builds the PR's head commit, records the current digest, deploys to dev, runs health checks, and posts the results on the PR | Approve the deploy and the PR comment; review the PR checks; bring the branch up to date and merge |
+| 4 | Promote | Detects an existing pipeline; otherwise deploys the digest proven in dev to test, then prod, with checks. Rebuilds and re-verifies dev first only if the merge added changes | Approve each environment; name the production approver |
+| 5 | Confirm | Checks Sysdig for the new digest and the target CVEs | Close your ticket when the CVEs are gone |
 
 ## Step-by-step prompts
 
@@ -88,26 +92,33 @@ cite only the threat id, never incident details.
 Fix <package> in <image> (<CVE ids>). Deliverable: PR only (or PR + ticket <KEY>).
 ```
 
-Review the diff and the PR checks, then **merge it yourself**.
+Review the diff. Do not merge yet.
 
-### Prompt 3: roll it out
+### Prompt 3: verify the PR in dev
 
 ```text
-/crow-image-rollout PR <number> is merged. Environments in order: <myapp-dev>, <myapp-test>, <myapp-prod>.
-Deployment: <name>. Package <package> should now be <version>; CVEs <CVE ids>.
+/crow-image-rollout PR <number> is open. Environments in order: <myapp-dev>, <myapp-test>, <myapp-prod>.
+Deployment: <name>. Package <package> should now be <version>; CVEs <CVE ids>. Verify it in <myapp-dev> only.
+```
+
+The agent deploys the PR to dev, checks it, posts the results on the PR when
+you approve, and stops. Review the PR with those results, bring the branch up
+to date with the base, then **merge it yourself**. If you close the PR instead,
+ask the agent to roll dev back.
+
+### Prompt 4: promote after merge
+
+```text
+/crow-image-rollout PR <number> is merged. Promote the digest verified in <myapp-dev> to <myapp-test>, then <myapp-prod>.
 ```
 
 The agent stops after each environment. Approve the next one:
 
 ```text
-Dev looks good. I approve promoting the same digest to <myapp-test>.
-```
-
-```text
 Test looks good. I approve promoting to <myapp-prod>. Approved by: <your name>.
 ```
 
-### Prompt 4: confirm in Sysdig
+### Prompt 5: confirm in Sysdig
 
 ```text
 Confirm in Sysdig that <CVE ids> are gone from the new digest, and give me a summary for my ticket.
@@ -127,20 +138,23 @@ prompts. Tell the agent, in order:
 2. Use `/sysdig-remediate` for `<image>` with deliverable PR; branch directly on
    `<owner/repo>` (no fork); fix only `<package>`; show the full diff and wait
    for a yes; print the rollback commands.
-3. After the merge, per environment: record the current digest and rollback,
-   deploy the same digest, handle image triggers and paused rollouts, check the
-   rollout, pod readiness, restarts, logs and the package version in the pod,
-   roll back on failure, and ask before the next environment.
+3. While the PR is open: build its head commit, record the current dev digest
+   and rollback, deploy to dev only, handle image triggers and paused rollouts,
+   check the rollout, pod readiness, restarts, logs and the package version in
+   the pod, roll back on failure, and post the results on the PR.
+   After the merge: deploy the same digest to test, then prod, with the same
+   checks and an approval before each.
 4. Use `/sysdig-sysql` to confirm the CVEs are gone from the new digest; report
    "not yet assessed" when the image is not scanned yet.
 
 ## Deploying: pipeline or by hand
 
-If your team already deploys on merge (GitHub Actions, Jenkins, Tekton, an
+If your team already deploys PRs or merges (GitHub Actions, Jenkins, Tekton, an
 OpenShift BuildConfig, or GitOps such as Argo CD), `crow-image-rollout` watches
 that pipeline and reports the digest instead of deploying by hand.
 
-Otherwise it deploys the same image digest to each environment in turn:
+Otherwise it deploys the open PR to dev, then the same image digest to each
+later environment in turn:
 
 - Reads (pods, events, logs, resources) use the Raven OpenShift MCP when it is
   available.
@@ -156,8 +170,10 @@ Otherwise it deploys the same image digest to each environment in turn:
 - The fix version is checked for its own Critical/High CVEs first. A version
   Sysdig has not observed is reported as `unassessed`, not clean.
 - The current digest is recorded, with a one-line rollback, before any change.
-- The deployed digest is traced to the PR's merge commit; a build from another
-  commit or an unclean checkout is not deployed.
+- Only dev runs an unmerged PR. Test and prod get only a digest traced to the
+  merge: the verified PR-head digest when the merge added nothing, otherwise a
+  rebuild from the merge commit that is verified in dev first. A build from
+  another commit or an unclean checkout is not deployed.
 - The same digest moves between environments; nothing is rebuilt per environment.
 - Production needs your explicit approval, and only a digest that passed the
   previous environment.
